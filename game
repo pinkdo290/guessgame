@@ -1,0 +1,101 @@
+import java.util.Scanner;
+import java.util.Random;
+
+public class NumberGuessingGame {
+
+    static final int MAX_ATTEMPTS = 10;
+    static final int MIN = 1;
+    static final int MAX = 100;
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        int totalWins = 0;
+        int totalGames = 0;
+        int bestScore = Integer.MAX_VALUE;
+
+        System.out.println("╔══════════════════════════════╗");
+        System.out.println("║     NUMBER GUESSING GAME     ║");
+        System.out.println("╚══════════════════════════════╝");
+        System.out.printf("Guess a number between %d and %d in up to %d tries.%n%n", MIN, MAX, MAX_ATTEMPTS);
+
+        boolean playAgain = true;
+
+        while (playAgain) {
+            totalGames++;
+            int secret = random.nextInt(MAX - MIN + 1) + MIN;
+            int attempts = 0;
+            int lo = MIN, hi = MAX;
+            boolean won = false;
+
+            System.out.printf("--- Game %d ---%n", totalGames);
+
+            while (attempts < MAX_ATTEMPTS) {
+                int remaining = MAX_ATTEMPTS - attempts;
+                System.out.printf("Range [%d – %d] | Attempts left: %d%n", lo, hi, remaining);
+                System.out.print("Your guess: ");
+
+                if (!scanner.hasNextInt()) {
+                    System.out.println("Please enter a valid integer.");
+                    scanner.next();
+                    continue;
+                }
+
+                int guess = scanner.nextInt();
+
+                if (guess < MIN || guess > MAX) {
+                    System.out.printf("Out of range! Enter a number between %d and %d.%n", MIN, MAX);
+                    continue;
+                }
+
+                attempts++;
+
+                if (guess == secret) {
+                    won = true;
+                    System.out.printf("🎉 Correct! You guessed it in %d %s!%n",
+                            attempts, attempts == 1 ? "attempt" : "attempts");
+                    if (attempts < bestScore) bestScore = attempts;
+                    totalWins++;
+                    break;
+                }
+
+                int diff = Math.abs(guess - secret);
+                String direction = guess < secret ? "Too low ↑" : "Too high ↓";
+
+                String warmth;
+                if (diff <= 3)       warmth = "🔥 Very hot!";
+                else if (diff <= 10) warmth = "♨  Warm.";
+                else if (diff <= 25) warmth = "🌤  Cool.";
+                else                 warmth = "❄  Cold!";
+
+                System.out.printf("   %s  %s%n%n", warmth, direction);
+
+                // Narrow the hint range
+                if (guess < secret) lo = Math.max(lo, guess + 1);
+                else                hi = Math.min(hi, guess - 1);
+            }
+
+            if (!won) {
+                System.out.printf("😔 Out of attempts! The secret number was %d.%n", secret);
+            }
+
+            System.out.printf("%nScore: %d win(s) / %d game(s)",  totalWins, totalGames);
+            if (bestScore != Integer.MAX_VALUE)
+                System.out.printf(" | Best: %d guess(es)", bestScore);
+            System.out.println();
+
+            System.out.print("\nPlay again? (y/n): ");
+            String answer = scanner.next().trim().toLowerCase();
+            playAgain = answer.startsWith("y");
+            System.out.println();
+        }
+
+        System.out.println("Thanks for playing! Final stats:");
+        System.out.printf("  Games played : %d%n", totalGames);
+        System.out.printf("  Wins         : %d%n", totalWins);
+        if (bestScore != Integer.MAX_VALUE)
+            System.out.printf("  Best score   : %d guess(es)%n", bestScore);
+        scanner.close();
+    }
+}
